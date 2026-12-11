@@ -1,6 +1,6 @@
 {
   "name": "@oneplay/support-bot-sdk",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Embeddable, themeable, workflow-driven support bot for React, Angular, jQuery and plain HTML.",
   "license": "UNLICENSED",
   "type": "module",
