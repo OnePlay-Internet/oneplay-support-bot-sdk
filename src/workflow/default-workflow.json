@@ -1,0 +1,197 @@
+{
+  "id": "oneplay-support",
+  "startNode": "topLevel",
+  "nodes": {
+    "topLevel": {
+      "message": "Hi! What issue do you need help with today?",
+      "options": [
+        { "id": "store_issue", "label": "Store issue", "next": "storeIssueMenu" },
+        { "id": "order_issue", "label": "Order issue", "next": "orderIssueMenu" },
+        { "id": "payment_issue", "label": "Payment issue", "next": "paymentIssueMenu" },
+        { "id": "delivery_issue", "label": "Delivery issue", "next": "deliveryIssueMenu" },
+        { "id": "account_issue", "label": "Account issue", "next": "accountIssueMenu" }
+      ]
+    },
+
+    "storeIssueMenu": {
+      "message": "Select the type of store issue:",
+      "options": [
+        { "id": "missing_items", "label": "Items missing from the order", "next": "storeMissing_orderId" },
+        { "id": "wrong_items", "label": "Wrong items were delivered", "next": "storeWrong_orderId" }
+      ]
+    },
+    "storeMissing_orderId": {
+      "message": "Please enter your Order ID:",
+      "input": { "field": "orderId", "type": "text", "placeholder": "e.g., ORD-12345", "validation": "orderId", "next": "storeMissing_email" }
+    },
+    "storeMissing_email": {
+      "message": "Please enter your email address:",
+      "input": { "field": "email", "type": "email", "placeholder": "your@email.com", "validation": "email", "next": "storeMissing_details" }
+    },
+    "storeMissing_details": {
+      "message": "Which items are missing? Please describe briefly:",
+      "input": { "field": "issueDetails", "type": "textarea", "placeholder": "e.g., 2x Burger, 1x Fries were missing", "next": "storeMissingItems" }
+    },
+    "storeMissingItems": {
+      "message": "Got it. We are creating a ticket for the missing items now.",
+      "action": { "type": "create_ticket", "template": "missing_items", "department": "Store Support", "priority": "High" }
+    },
+
+    "storeWrong_orderId": {
+      "message": "Please enter your Order ID:",
+      "input": { "field": "orderId", "type": "text", "placeholder": "e.g., ORD-12345", "validation": "orderId", "next": "storeWrong_email" }
+    },
+    "storeWrong_email": {
+      "message": "Please enter your email address:",
+      "input": { "field": "email", "type": "email", "placeholder": "your@email.com", "validation": "email", "next": "storeWrong_details" }
+    },
+    "storeWrong_details": {
+      "message": "What wrong items did you receive? Please describe briefly:",
+      "input": { "field": "issueDetails", "type": "textarea", "placeholder": "e.g., Received Veg Burger instead of Chicken Burger", "next": "storeWrongItems" }
+    },
+    "storeWrongItems": {
+      "message": "Got it. We are creating a ticket for the wrong items now.",
+      "action": { "type": "create_ticket", "template": "wrong_items", "department": "Store Support", "priority": "High" }
+    },
+
+    "orderIssueMenu": {
+      "message": "Select the order issue:",
+      "options": [
+        { "id": "order_not_received", "label": "Order was not received", "next": "orderNotReceived_orderId" },
+        { "id": "order_cancelled", "label": "Order was cancelled unexpectedly", "next": "orderCancelled_orderId" }
+      ]
+    },
+    "orderNotReceived_orderId": {
+      "message": "Please enter your Order ID:",
+      "input": { "field": "orderId", "type": "text", "placeholder": "e.g., ORD-12345", "validation": "orderId", "next": "orderNotReceived_email" }
+    },
+    "orderNotReceived_email": {
+      "message": "Please enter your email address:",
+      "input": { "field": "email", "type": "email", "placeholder": "your@email.com", "validation": "email", "next": "orderNotReceived_phone" }
+    },
+    "orderNotReceived_phone": {
+      "message": "Please enter your phone number (optional, press Send to skip):",
+      "input": { "field": "phone", "type": "tel", "placeholder": "e.g., +91 98765 43210", "validation": "phone", "optional": true, "next": "orderNotReceived" }
+    },
+    "orderNotReceived": {
+      "message": "Thank you. A ticket is being created for your order.",
+      "action": { "type": "create_ticket", "template": "order_not_received", "department": "Order Support", "priority": "High" }
+    },
+
+    "orderCancelled_orderId": {
+      "message": "Please enter your Order ID:",
+      "input": { "field": "orderId", "type": "text", "placeholder": "e.g., ORD-12345", "validation": "orderId", "next": "orderCancelled_email" }
+    },
+    "orderCancelled_email": {
+      "message": "Please enter your email address:",
+      "input": { "field": "email", "type": "email", "placeholder": "your@email.com", "validation": "email", "next": "orderCancelled" }
+    },
+    "orderCancelled": {
+      "message": "We are raising a ticket for the unexpected cancellation.",
+      "action": { "type": "create_ticket", "template": "order_cancelled", "department": "Order Support", "priority": "High" }
+    },
+
+    "paymentIssueMenu": {
+      "message": "Select the payment issue:",
+      "options": [
+        { "id": "refund_delay", "label": "Refund delay", "next": "paymentRefund_orderId" },
+        { "id": "double_charged", "label": "Charged twice / extra amount", "next": "paymentDouble_orderId" }
+      ]
+    },
+    "paymentRefund_orderId": {
+      "message": "Please enter your Order ID:",
+      "input": { "field": "orderId", "type": "text", "placeholder": "e.g., ORD-12345", "validation": "orderId", "next": "paymentRefund_email" }
+    },
+    "paymentRefund_email": {
+      "message": "Please enter your email address:",
+      "input": { "field": "email", "type": "email", "placeholder": "your@email.com", "validation": "email", "next": "paymentRefundDelay" }
+    },
+    "paymentRefundDelay": {
+      "message": "Refunds are usually completed within 3 to 5 business days.",
+      "action": { "type": "show_answer", "answer": "If it has been more than 5 business days, please raise a payment ticket from this menu." }
+    },
+
+    "paymentDouble_orderId": {
+      "message": "Please enter your Order ID:",
+      "input": { "field": "orderId", "type": "text", "placeholder": "e.g., ORD-12345", "validation": "orderId", "next": "paymentDouble_email" }
+    },
+    "paymentDouble_email": {
+      "message": "Please enter your email address:",
+      "input": { "field": "email", "type": "email", "placeholder": "your@email.com", "validation": "email", "next": "paymentDouble_details" }
+    },
+    "paymentDouble_details": {
+      "message": "Please describe the payment issue (amount, date, etc.):",
+      "input": { "field": "issueDetails", "type": "textarea", "placeholder": "e.g., Charged ₹500 twice on 10th April", "next": "paymentDoubleCharged" }
+    },
+    "paymentDoubleCharged": {
+      "message": "We are raising a payment support ticket for you.",
+      "action": { "type": "create_ticket", "template": "double_charged", "department": "Payment Support", "priority": "High" }
+    },
+
+    "deliveryIssueMenu": {
+      "message": "Select the delivery issue:",
+      "options": [
+        { "id": "late_delivery", "label": "Delivery is late", "next": "deliveryLate_orderId" },
+        { "id": "wrong_address", "label": "Delivered to wrong address", "next": "deliveryWrongAddr_orderId" }
+      ]
+    },
+    "deliveryLate_orderId": {
+      "message": "Please enter your Order ID:",
+      "input": { "field": "orderId", "type": "text", "placeholder": "e.g., ORD-12345", "validation": "orderId", "next": "deliveryLate" }
+    },
+    "deliveryLate": {
+      "message": "The delay has been noted.",
+      "action": { "type": "show_answer", "answer": "Please wait another 10 minutes. If it is still late, you can raise a support ticket from here." }
+    },
+
+    "deliveryWrongAddr_orderId": {
+      "message": "Please enter your Order ID:",
+      "input": { "field": "orderId", "type": "text", "placeholder": "e.g., ORD-12345", "validation": "orderId", "next": "deliveryWrongAddr_email" }
+    },
+    "deliveryWrongAddr_email": {
+      "message": "Please enter your email address:",
+      "input": { "field": "email", "type": "email", "placeholder": "your@email.com", "validation": "email", "next": "deliveryWrongAddr_details" }
+    },
+    "deliveryWrongAddr_details": {
+      "message": "Please describe the address issue:",
+      "input": { "field": "issueDetails", "type": "textarea", "placeholder": "e.g., Delivered to flat 302 instead of flat 202", "next": "deliveryWrongAddress" }
+    },
+    "deliveryWrongAddress": {
+      "message": "We are raising a ticket for the wrong delivery address.",
+      "action": { "type": "create_ticket", "template": "wrong_address_delivery", "department": "Delivery Support", "priority": "High" }
+    },
+
+    "accountIssueMenu": {
+      "message": "Select the account issue:",
+      "options": [
+        { "id": "login_issue", "label": "Unable to log in", "next": "accountLogin_email" },
+        { "id": "update_info", "label": "Update account info", "next": "accountUpdate_email" }
+      ]
+    },
+    "accountLogin_email": {
+      "message": "Please enter your registered email address:",
+      "input": { "field": "email", "type": "email", "placeholder": "your@email.com", "validation": "email", "next": "accountLogin_details" }
+    },
+    "accountLogin_details": {
+      "message": "What error or issue are you seeing when trying to log in?",
+      "input": { "field": "issueDetails", "type": "textarea", "placeholder": "e.g., Getting 'invalid password' error after reset", "next": "accountLoginIssue" }
+    },
+    "accountLoginIssue": {
+      "message": "A ticket will be created for the login issue.",
+      "action": { "type": "create_ticket", "template": "account_login_issue", "department": "Account Support", "priority": "Medium" }
+    },
+
+    "accountUpdate_email": {
+      "message": "Please enter your registered email address:",
+      "input": { "field": "email", "type": "email", "placeholder": "your@email.com", "validation": "email", "next": "accountUpdate_details" }
+    },
+    "accountUpdate_details": {
+      "message": "What would you like to update? (name, phone, address, etc.)",
+      "input": { "field": "issueDetails", "type": "textarea", "placeholder": "e.g., Need to update my phone number to +91 99999 00000", "next": "accountUpdateIssue" }
+    },
+    "accountUpdateIssue": {
+      "message": "We are raising a ticket to update your account information.",
+      "action": { "type": "create_ticket", "template": "account_update_info", "department": "Account Support", "priority": "Low" }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Support bot: jQuery</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 40px auto; max-width: 720px; padding: 0 20px; color: #1c2333; }
+      #help { margin-top: 24px; }
+    </style>
+  </head>
+  <body>
+    <h1>jQuery</h1>
+    <button id="restart">Restart conversation</button>
+    <p id="last-ticket">No ticket yet.</p>
+    <div id="help"></div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <!-- Loaded after jQuery, so $.fn.supportBot is registered automatically. -->
+    <script src="../dist/support-bot.global.js"></script>
+    <script>
+      $(function () {
+        $("#help").supportBot({
+          api: { baseUrl: "http://localhost:3001" },
+          labels: { title: "Oneplay Support" },
+          theme: { primary: "#7c3aed", height: "520px" },
+          profile: { name: "Asha", email: "asha@example.com" }
+        });
+
+        $("#help").on("supportbot:ticket", function (_event, detail) {
+          $("#last-ticket").text("Last ticket: " + detail.ticketId);
+        });
+        $("#restart").on("click", function () {
+          $("#help").supportBot("restart");
+        });
+      });
+    </script>
+  </body>
+</html>

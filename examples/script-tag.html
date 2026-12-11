@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Support bot: script tag + web component</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 40px auto; max-width: 720px; padding: 0 20px; color: #1c2333; }
+      /* Theme with CSS variables, restyle parts with ::part(). */
+      oneplay-support-bot { --osb-primary: #0f766e; --osb-height: 480px; margin-top: 24px; }
+      oneplay-support-bot::part(option) { border-radius: 8px; }
+    </style>
+  </head>
+  <body>
+    <h1>Plain HTML</h1>
+    <p>
+      The script tag below adds a floating launcher (bottom right). The
+      <code>&lt;oneplay-support-bot&gt;</code> element renders the same bot inline with a custom workflow.
+    </p>
+    <button id="open-help">Open help from my own button</button>
+
+    <oneplay-support-bot id="inline-bot" heading="Billing help" persist="false"></oneplay-support-bot>
+
+    <!-- One line: floating launcher using the built-in workflow. -->
+    <script
+      src="../dist/support-bot.global.js"
+      data-auto-init
+      data-api-base-url="http://localhost:3001"
+      data-heading="Oneplay Support"
+    ></script>
+
+    <script>
+      document.getElementById("open-help").addEventListener("click", () => OneplaySupportBot.getInstance().open());
+
+      // Custom workflow + custom action on the web component.
+      const inlineBot = document.getElementById("inline-bot");
+      inlineBot.workflow = {
+        id: "billing",
+        startNode: "start",
+        nodes: {
+          start: {
+            message: "What do you need help with?",
+            options: [
+              { id: "invoice", label: "Get my last invoice", next: "invoice" },
+              { id: "plan", label: "Change plan", next: "plan" }
+            ]
+          },
+          invoice: { message: "Fetching your invoice…", action: { type: "fetch_invoice" }, next: "done" },
+          plan: { message: "Which plan would you like?", input: { field: "plan", placeholder: "e.g. Pro", next: "planTicket" } },
+          planTicket: {
+            message: "Requesting a switch to {{plan}}.",
+            action: { type: "create_ticket", template: "plan_change", department: "Billing", priority: "Low" },
+            next: "done"
+          },
+          done: { message: "Anything else?", options: [{ id: "again", label: "Start over", next: "start" }] }
+        }
+      };
+      inlineBot.actions = {
+        fetch_invoice: async () => {
+          await new Promise((resolve) => setTimeout(resolve, 600));
+          return "Invoice INV-2041 was emailed to you.";
+        }
+      };
+      inlineBot.api = { baseUrl: "http://localhost:3001" };
+      inlineBot.addEventListener("osb-ticket", (event) => console.log("ticket created", event.detail.ticketId));
+    </script>
+  </body>
+</html>

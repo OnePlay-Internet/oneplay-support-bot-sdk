@@ -1,0 +1,12 @@
+node_modules
+
+# Build output. It is committed only in release commits (the vX.Y.Z tags), so
+# `npm install git+…#vX.Y.Z` works without building. See "Releasing" in README.md.
+dist/
+
+coverage/
+*.tgz
+*.log
+.env*
+.vite/
+.DS_Store

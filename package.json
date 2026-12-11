@@ -1,0 +1,77 @@
+{
+  "name": "@oneplay/support-bot-sdk",
+  "version": "0.1.0",
+  "description": "Embeddable, themeable, workflow-driven support bot for React, Angular, jQuery and plain HTML.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "unpkg": "./dist/support-bot.global.js",
+  "jsdelivr": "./dist/support-bot.global.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js",
+      "require": "./dist/react.cjs"
+    },
+    "./element": {
+      "types": "./dist/element.d.ts",
+      "import": "./dist/element.js",
+      "require": "./dist/element.cjs"
+    },
+    "./jquery": {
+      "types": "./dist/jquery.d.ts",
+      "import": "./dist/jquery.js",
+      "require": "./dist/jquery.cjs"
+    },
+    "./global": "./dist/support-bot.global.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "sideEffects": [
+    "./dist/element.js",
+    "./dist/element.cjs",
+    "./dist/jquery.js",
+    "./dist/jquery.cjs",
+    "./src/jquery.ts",
+    "./dist/support-bot.global.js",
+    "./src/element.ts",
+    "./src/global.ts"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsup",
+    "dev": "tsup --watch",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "preversion": "npm run typecheck && npm test",
+    "version": "npm run build && git add -f dist",
+    "postversion": "git rm -r -q --cached dist && git commit -q -m \"chore: stop tracking dist after v$npm_package_version\" && echo \"\\nReleased v$npm_package_version. Publish it with: git push --follow-tags\""
+  },
+  "peerDependencies": {
+    "react": ">=16.8.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "jsdom": "^25.0.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tsup": "^8.3.5",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.4"
+  }
+}
