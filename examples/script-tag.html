@@ -25,7 +25,8 @@
     <script
       src="../dist/support-bot.global.js"
       data-auto-init
-      data-api-base-url="http://localhost:3001"
+      data-environment="staging"
+      data-api-key="osb_your_api_key"
       data-heading="Oneplay Support"
     ></script>
 
@@ -61,7 +62,7 @@
           return "Invoice INV-2041 was emailed to you.";
         }
       };
-      inlineBot.api = { baseUrl: "http://localhost:3001" };
+      inlineBot.api = { environment: "staging", key: "osb_your_api_key" };
       inlineBot.addEventListener("osb-ticket", (event) => console.log("ticket created", event.detail.ticketId));
     </script>
   </body>

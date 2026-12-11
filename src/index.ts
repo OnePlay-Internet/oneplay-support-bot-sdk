@@ -5,7 +5,7 @@ export { createWorkflowEngine, type WorkflowEngine, type EngineState } from "./w
 export { ACTION_TYPES, builtinActions } from "./actions";
 export { builtinValidators } from "./validators";
 export { defaultLabels } from "./labels";
-export { SupportBotApiError } from "./api";
+export { SupportBotApiError, API_BASE_URLS, DEFAULT_ENVIRONMENT } from "./api";
 export { formatTemplate } from "./template";
 export { EVENT_NAMES } from "./types";
 export type * from "./types";

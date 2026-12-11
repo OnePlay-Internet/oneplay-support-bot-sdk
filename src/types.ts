@@ -151,9 +151,18 @@ type ValidatorResult = string | null | undefined | void;
 /** Return an error message to reject the value, or nothing to accept it. */
 export type Validator = (value: string, context: ValidatorContext) => ValidatorResult | Promise<ValidatorResult>;
 
+/** Support backend to talk to. Each one has its own API keys. */
+export type ApiEnvironment = "staging" | "prod";
+
 export interface ApiOptions {
-  /** Origin of the support backend, e.g. `https://support.example.com`. Defaults to the current origin. */
-  baseUrl?: string;
+  /** `staging` or `prod` (default). Picks the support backend URL; keys only work in their own environment. */
+  environment?: ApiEnvironment;
+  /**
+   * API key issued to your app by the support team (`osb_…`). Sent as the `X-Api-Key` header.
+   * It is visible to anyone who opens your page, so keys are restricted to your site's origins
+   * and every use is logged; a leaked key can be deactivated at any time.
+   */
+  key?: string;
   /** Defaults to `/api/support/tickets`. */
   ticketPath?: string;
   /** Extra request headers, e.g. an auth token. May be async. */

@@ -1,11 +1,12 @@
-import { EVENT_NAMES, type EventHandlers, type SupportBotOptions } from "./types";
+import { EVENT_NAMES, type ApiEnvironment, type EventHandlers, type SupportBotOptions } from "./types";
 import { createSupportBot, type SupportBotInstance } from "./ui/widget";
 
 export const ELEMENT_TAG = "oneplay-support-bot";
 
 /** Attributes understood by `<oneplay-support-bot>`. Everything else is set through properties. */
 const ATTRIBUTES = [
-  "api-base-url",
+  "environment",
+  "api-key",
   "workflow-url",
   "mode",
   "position",
@@ -155,7 +156,8 @@ export function defineSupportBotElement(tag: string = ELEMENT_TAG): void {
         };
       }
 
-      const baseUrl = attribute("api-base-url");
+      const environment = attribute("environment") as ApiEnvironment | undefined;
+      const apiKey = attribute("api-key");
       const persist = attribute("persist");
       try {
         this.instance = createSupportBot({
@@ -167,7 +169,10 @@ export function defineSupportBotElement(tag: string = ELEMENT_TAG): void {
           open: this.hasAttribute("open"),
           ...this.props,
           workflow: this.props.workflow ?? attribute("workflow-url"),
-          api: baseUrl === undefined ? this.props.api : { baseUrl, ...this.props.api },
+          api:
+            environment === undefined && apiKey === undefined
+              ? this.props.api
+              : { ...(environment !== undefined ? { environment } : {}), ...(apiKey !== undefined ? { key: apiKey } : {}), ...this.props.api },
           labels: this.headingLabels(),
           on,
           container: this

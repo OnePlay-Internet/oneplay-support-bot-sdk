@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { SupportBotController, WorkflowValidationError, type ActionHandler, type ControllerOptions } from "../src";
+import { SupportBotApiError, SupportBotController, WorkflowValidationError, type ActionHandler, type ControllerOptions } from "../src";
 import { last, texts, workflow } from "./helpers";
 
 const lookupOrder: ActionHandler = (_action, { collectedData }) => ({
@@ -185,20 +185,57 @@ describe("SupportBotController", () => {
   it("posts tickets to the configured backend", async () => {
     const fetchMock = vi.fn(async () => ({ ok: true, status: 201, json: async () => ({ ticketId: "Z-7" }) }));
     const { bot } = await createBot({
-      api: { baseUrl: "https://api.example.com/", headers: async () => ({ Authorization: "Bearer t" }), fetch: fetchMock as unknown as typeof fetch }
+      api: {
+        environment: "staging",
+        key: "osb_test123",
+        headers: async () => ({ "X-Trace": "t" }),
+        fetch: fetchMock as unknown as typeof fetch
+      }
     });
     await bot.selectOption("order");
     await bot.submitInput("ORD-1");
     await bot.submitInput("");
 
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toBe("https://api.example.com/api/support/tickets");
+    expect(url).toBe("https://rendermix.qa.oneream.com/support-bot-api/api/support/tickets");
     expect(init).toMatchObject({
       method: "POST",
       credentials: "include",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer t" }
+      headers: { "Content-Type": "application/json", "X-Api-Key": "osb_test123", "X-Trace": "t" }
     });
     expect(JSON.parse(init.body as string)).toMatchObject({ template: "order_issue", collectedData: { orderId: "ORD-1" } });
     expect(last(bot.getState().messages)?.text).toContain("Z-7");
+  });
+
+  it("reports the backend's reason when the API key is rejected", async () => {
+    const fetchMock = vi.fn(async () => ({
+      ok: false,
+      status: 403,
+      json: async () => ({ error: "revoked_key", message: "This API key has been deactivated." })
+    }));
+    const onError = vi.fn();
+    const { bot } = await createBot({ api: { key: "osb_old", fetch: fetchMock as unknown as typeof fetch }, on: { error: onError } });
+    await bot.selectOption("order");
+    await bot.submitInput("ORD-1");
+    await bot.submitInput("");
+
+    const { error } = onError.mock.calls[0][0];
+    expect(error).toBeInstanceOf(SupportBotApiError);
+    expect(error).toMatchObject({ status: 403, code: "revoked_key" });
+    expect(error.message).toContain("This API key has been deactivated.");
+    expect(bot.getState()).toMatchObject({ status: "error", canRetry: true });
+  });
+
+  it("defaults to the prod API and rejects unknown environments up front", async () => {
+    const fetchMock = vi.fn(async () => ({ ok: true, status: 201, json: async () => ({ ticketId: "P-1" }) }));
+    const { bot } = await createBot({ api: { key: "osb_k", fetch: fetchMock as unknown as typeof fetch } });
+    await bot.selectOption("order");
+    await bot.submitInput("ORD-1");
+    await bot.submitInput("");
+    expect((fetchMock.mock.calls[0] as unknown as [string])[0]).toBe("https://rendermix.oneplay.in/support-bot-api/api/support/tickets");
+
+    expect(() => new SupportBotController({ workflow, persist: false, api: { environment: "dev" as "prod" } })).toThrow(
+      /Unknown api.environment 'dev'/
+    );
   });
 });

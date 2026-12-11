@@ -1,5 +1,5 @@
 import { builtinActions } from "./actions";
-import { createTicket, fetchWorkflow } from "./api";
+import { createTicket, fetchWorkflow, resolveApiBaseUrl } from "./api";
 import { Emitter } from "./emitter";
 import { defaultLabels } from "./labels";
 import { createConversationStore, type ConversationStore } from "./store";
@@ -62,6 +62,8 @@ export class SupportBotController {
   private state: BotState;
 
   constructor(options: ControllerOptions = {}) {
+    // Fail at setup, not on the first ticket, when the environment is misspelled.
+    if (!options.api?.createTicket) resolveApiBaseUrl(options.api);
     this.options = options;
     this.labels = { ...defaultLabels, ...options.labels };
     this.profile = { ...options.profile };

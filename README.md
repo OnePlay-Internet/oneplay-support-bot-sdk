@@ -39,8 +39,11 @@ To upgrade, change the tag and run `npm install` again. In CI, give the runner r
 Plain-HTML pages can use `node_modules/@oneplay/support-bot-sdk/dist/support-bot.global.js`, or take that
 file from a release tag and host it yourself.
 
-The bot posts tickets to the support backend (`POST {baseUrl}/api/support/tickets`).
-Add every site that embeds the SDK to the backend's `FRONTEND_ORIGIN` (comma-separated).
+Every client app passes two things in `api`:
+
+- `environment`: `"staging"` or `"prod"` (default). The SDK knows each environment's support backend URL;
+  there is no URL to configure.
+- `key`: the app's **API key** for that environment, from the support team (see [API keys](#api-keys)).
 
 ---
 
@@ -55,7 +58,7 @@ export function Help({ user }) {
   return (
     <SupportBot
       mode="floating"                       // or "inline" to fill its container
-      api={{ baseUrl: "https://support.example.com" }}
+      api={{ environment: "prod", key: "osb_…" }}
       profile={{ id: user.id, name: user.name, email: user.email }}
       theme={{ primary: "#e4572e", radius: "8px" }}
       labels={{ title: "Need help?" }}
@@ -75,7 +78,7 @@ For a completely custom UI use the headless hook:
 import { useSupportBot } from "@oneplay/support-bot-sdk/react";
 
 function MyBot() {
-  const { state, selectOption, submitInput, back, restart } = useSupportBot({ api: { baseUrl } });
+  const { state, selectOption, submitInput, back, restart } = useSupportBot({ api: { environment: "prod", key } });
   // render state.messages, state.node?.options, state.node?.input however you like
 }
 ```
@@ -106,7 +109,7 @@ import "@oneplay/support-bot-sdk/element"; // registers <oneplay-support-bot>
   `
 })
 export class HelpComponent {
-  api = { baseUrl: "https://support.example.com" };
+  api = { environment: "prod", key: "osb_…" };
   profile = { name: "Asha", email: "asha@example.com" };
   theme = { primary: "#e4572e" };
   workflow = undefined; // built-in workflow; or your own object
@@ -128,12 +131,12 @@ Option B – a typed wrapper component with `@Input`/`@Output`: copy
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="/path/to/support-bot.global.js"></script>
 <script>
-  $("#help").supportBot({ api: { baseUrl: "https://support.example.com" }, theme: { primary: "#7c3aed" } });
+  $("#help").supportBot({ api: { environment: "prod", key: "osb_…" }, theme: { primary: "#7c3aed" } });
 
   $("#help").on("supportbot:ticket", (event, detail) => console.log(detail.ticketId));
   $("#help").supportBot("restart");                 // call any instance method
   const bot = $("#help").supportBot("instance");    // or grab the instance
-  $.supportBot({ api: { baseUrl } });               // floating launcher, no element needed
+  $.supportBot({ api: { environment: "prod", key } }); // floating launcher, no element needed
 </script>
 ```
 
@@ -143,18 +146,18 @@ With a bundler: `import { registerJQueryPlugin } from "@oneplay/support-bot-sdk/
 
 ```html
 <!-- Floating launcher with the built-in workflow, in one line -->
-<script src="/path/to/support-bot.global.js" data-auto-init data-api-base-url="https://support.example.com"></script>
+<script src="/path/to/support-bot.global.js" data-auto-init data-environment="prod" data-api-key="osb_…"></script>
 ```
 
-Optional `data-` attributes: `data-heading`, `data-primary-color`, `data-position`, `data-color-scheme`, `data-workflow-url`.
+Other optional `data-` attributes: `data-heading`, `data-primary-color`, `data-position`, `data-color-scheme`, `data-workflow-url`.
 For more control skip `data-auto-init` and call `OneplaySupportBot.init({ …options })`.
 The same file also registers the web component:
 
 ```html
-<oneplay-support-bot mode="inline" heading="Billing help" api-base-url="https://support.example.com"></oneplay-support-bot>
+<oneplay-support-bot mode="inline" heading="Billing help" environment="prod" api-key="osb_…"></oneplay-support-bot>
 ```
 
-Element attributes: `mode`, `position`, `color-scheme`, `heading`, `subheading`, `api-base-url`, `workflow-url`,
+Element attributes: `mode`, `position`, `color-scheme`, `heading`, `subheading`, `environment`, `api-key`, `workflow-url`,
 `persist`, `storage-key`, `open`. Everything else is a property (`el.workflow = …`, `el.actions = …`, `el.options = {…}`).
 Events are DOM `CustomEvent`s named `osb-<event>` with the payload in `event.detail`.
 
@@ -165,7 +168,7 @@ import { createSupportBot } from "@oneplay/support-bot-sdk";
 
 const bot = createSupportBot({
   container: "#help",                 // omit for a floating launcher
-  api: { baseUrl: "https://support.example.com" }
+  api: { environment: "prod", key: "osb_…" }
 });
 bot.on("ticket", ({ ticketId }) => console.log(ticketId));
 ```
@@ -333,7 +336,8 @@ Built in: `email`, `phone`, `orderId`. A custom validator is `(value, context) =
 | `actions`, `validators` | – | See above. |
 | `profile` | – | `{ id, name, email, phone, … }`. Pre-fills inputs, sent with tickets. |
 | `metadata` | – | Free-form data sent with every ticket. |
-| `api.baseUrl` | current origin | Support backend origin. |
+| `api.environment` | `prod` | `staging` → `https://rendermix.qa.oneream.com/support-bot-api`, `prod` → `https://rendermix.oneplay.in/support-bot-api`. Anything else throws when the bot is created. |
+| `api.key` | – | Your app's API key (`osb_…`), sent as `X-Api-Key`. Required by the support backend. |
 | `api.headers` | – | Object or (async) function, e.g. `() => ({ Authorization: "Bearer " + token })`. |
 | `api.credentials` | `include` | `fetch` credentials mode. |
 | `api.ticketPath` | `/api/support/tickets` | |
@@ -369,6 +373,22 @@ Web component: `osb-<name>` DOM events. jQuery: `supportbot:<name>`.
 `open()`, `close()`, `toggle()`, `isOpen()`, `restart()`, `back()`, `getState()`, `setProfile(profile)`,
 `setMetadata(metadata)`, `setLabels(labels)`, `setTheme(theme)`, `setColorScheme(scheme)`, `on(event, handler)`,
 `destroy()`, plus `ready` (promise), `element` (host node) and `controller` (the headless `SupportBotController`).
+
+## API keys
+
+The support team issues one key per client app and environment, restricted to that app's origins
+(e.g. `https://shop.example.com`). A staging key doesn't work in prod, and the other way round.
+The key is not a secret: it is in your page's JavaScript and anyone can read it. What protects it:
+
+- it only works from the origins registered for it,
+- every request with it is logged (allowed or rejected, with origin and IP),
+- it can be deactivated instantly if it is misused or leaks, after which requests fail with `403 revoked_key`.
+
+So don't share keys between apps, and ask for a new key (then switch the old one off) rather than reusing one.
+
+Rejected requests surface as a `SupportBotApiError` on the `error` event, with `status` and `code`
+(`missing_key`, `unknown_key`, `revoked_key`, `origin_not_allowed`); the user sees the generic
+`actionError` text with a retry button.
 
 ## Notes
 

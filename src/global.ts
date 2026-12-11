@@ -2,10 +2,10 @@
  * Script-tag build. Exposes everything on `window.OneplaySupportBot`, registers
  * `<oneplay-support-bot>` and, when jQuery is on the page, `$.fn.supportBot`.
  *
- *   <script src="support-bot.global.js" data-auto-init data-api-base-url="https://…"></script>
+ *   <script src="support-bot.global.js" data-auto-init data-environment="prod" data-api-key="osb_…"></script>
  */
 import { registerJQueryPlugin } from "./jquery";
-import type { SupportBotOptions } from "./types";
+import type { ApiEnvironment, SupportBotOptions } from "./types";
 import { createSupportBot, type SupportBotInstance } from "./ui/widget";
 
 export * from "./index";
@@ -29,11 +29,11 @@ export function getInstance(): SupportBotInstance | null {
 // Must be read while the script is executing.
 const script = typeof document !== "undefined" ? (document.currentScript as HTMLScriptElement | null) : null;
 if (script?.hasAttribute("data-auto-init")) {
-  const { apiBaseUrl, workflowUrl, position, colorScheme, heading, primaryColor } = script.dataset;
+  const { environment, apiKey, workflowUrl, position, colorScheme, heading, primaryColor } = script.dataset;
   const start = () => {
     try {
       init({
-        api: apiBaseUrl ? { baseUrl: apiBaseUrl } : undefined,
+        api: { environment: environment as ApiEnvironment | undefined, key: apiKey },
         workflow: workflowUrl,
         position: position as SupportBotOptions["position"],
         colorScheme: colorScheme as SupportBotOptions["colorScheme"],

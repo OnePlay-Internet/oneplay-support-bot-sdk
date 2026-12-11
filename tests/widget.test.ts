@@ -161,6 +161,8 @@ describe("<oneplay-support-bot>", () => {
     const element = document.createElement(ELEMENT_TAG) as SupportBotElement;
     element.setAttribute("heading", "Need help?");
     element.setAttribute("persist", "false");
+    element.setAttribute("api-key", "osb_from_attribute");
+    element.setAttribute("environment", "staging");
     element.workflow = workflow;
     element.actions = { lookup_order: () => ({ next: "delivered" }) };
     element.api = { createTicket: async () => ({ ticketId: "T-5" }) };
@@ -171,6 +173,7 @@ describe("<oneplay-support-bot>", () => {
 
     const root = $(element.shadowRoot!, ".osb-root");
     expect($(root, ".osb-title").textContent).toBe("Need help?");
+    expect(element.bot!.controller["options"].api).toMatchObject({ key: "osb_from_attribute", environment: "staging" });
     const first = element.bot;
     expect(first).not.toBeNull();
 
